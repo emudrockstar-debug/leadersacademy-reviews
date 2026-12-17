@@ -173,3 +173,654 @@
       text-align: center;
       font-size: 14px;
       margin-top: 12px;
+    }
+    .copy-status {
+      font-size: 12px;
+      color: #15803d;
+      margin-top: 8px;
+      min-height: 16px;
+      font-weight: 600;
+    }
+    .footer { font-size: 11.5px; color: #94a3b8; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">OFFICIAL FEEDBACK PAGE</div>
+    <h1>LEADERS ACADEMY</h1>
+    <p class="subtitle">Aapka experience kaisa raha? Please rate karein.</p>
+
+    <div class="stars" id="starGroup">
+      <input type="radio" name="rating" id="s5" value="5" /><label for="s5">★</label>
+      <input type="radio" name="rating" id="s4" value="4" /><label for="s4">★</label>
+      <input type="radio" name="rating" id="s3" value="3" /><label for="s3">★</label>
+      <input type="radio" name="rating" id="s2" value="2" /><label for="s2">★</label>
+      <input type="radio" name="rating" id="s1" value="1" /><label for="s1">★</label>
+    </div>
+    <div class="hint" id="ratingHint">Star select karein</div>
+
+    <!-- 4-5 Star: Services Review Generator -->
+    <div class="section" id="highRatingSection">
+      <div class="google-box">
+        <p><strong>Thank you!</strong> Apni service select karein, review copy karein aur Google par paste kar dein:</p>
+
+        <div class="tab-group" id="courseTabs">
+          <button type="button" class="tab-btn active" data-cat="tuition">Tuitions</button>
+          <button type="button" class="tab-btn" data-cat="ssc">SSC Tuitions</button>
+          <button type="button" class="tab-btn" data-cat="inter">Intermediate</button>
+          <button type="button" class="tab-btn" data-cat="toss">TOSS</button>
+          <button type="button" class="tab-btn" data-cat="degree">Degree (UG & PG)</button>
+          <button type="button" class="tab-btn" data-cat="english">Spoken English</button>
+          <button type="button" class="tab-btn" data-cat="quran">Quran Learning</button>
+          <button type="button" class="tab-btn" data-cat="summer">Summer Camp</button>
+          <button type="button" class="tab-btn" data-cat="neet">NEET Coaching</button>
+        </div>
+
+        <div class="suggestion-box" id="reviewText"></div>
+        <button type="button" class="change-btn" id="changeReviewBtn">↻ Change Suggestion</button>
+        <button type="button" class="btn btn-google" id="copyAndGoBtn">
+          Copy & Go to Google Review →
+        </button>
+        <div class="copy-status" id="copyStatus"></div>
+      </div>
+    </div>
+
+    <!-- 1-3 Star: Private Feedback -->
+    <div class="section" id="lowRatingSection">
+      <form id="feedbackForm" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="af7e55f4-a88f-4a2e-b5b4-c8b6197344aa" />
+        <input type="hidden" name="subject" value="New Private Feedback - Leaders Academy" />
+        <input type="hidden" name="rating" id="ratingInput" value="" />
+        <input type="hidden" name="issue_category" id="categoryInput" value="" />
+
+        <label class="field-label">Kisme improvement chahiye? (Optional)</label>
+        <div class="pills" id="pillGroup">
+          <button type="button" class="pill" data-val="Teaching / Faculty">Teaching</button>
+          <button type="button" class="pill" data-val="Doubt Solving">Doubt Solving</button>
+          <button type="button" class="pill" data-val="Study Material / Tests">Tests & Material</button>
+          <button type="button" class="pill" data-val="Batch Timing / Management">Management</button>
+        </div>
+
+        <label class="field-label" for="name">Student / Parent Name (Optional)</label>
+        <input type="text" name="name" id="name" placeholder="Apna naam likhein" />
+
+        <div class="voice-row">
+          <label class="field-label" for="message" style="margin:0;">Aapka Feedback</label>
+          <button type="button" class="mic-btn" id="micBtn">🎤 Speak</button>
+        </div>
+        <textarea name="message" id="message" rows="4" required placeholder="Yahan likhein ya Speak button daba kar bolein..."></textarea>
+
+        <button type="submit" class="btn btn-submit" id="submitBtn">Send Private Feedback</button>
+      </form>
+      <div class="success-msg" id="successMsg">
+        <strong>Thank you for your feedback!</strong> Aapka message directly management tak pahunch gaya hai. Hum ise zaroor improve karenge.
+      </div>
+    </div>
+
+    <div class="footer">LEADERS ACADEMY • Taibah Market, Shah Ali Banda, Hyderabad</div>
+  </div>
+
+  <script>
+    const GOOGLE_REVIEW_URL = "https://g.page/r/CRaIi28c_hwxEBM/review";
+
+    // Full 200+ Tuitions Reviews (No Serial Numbers, No Repeat via localStorage)
+    const tuitionReviews = [
+      "We are happy with the tuition classes at Leaders Academy, Shah Ali Banda. Imran Sir explains the topics very clearly and makes learning easy for students.",
+      "Very good teaching experience. Maimoona Mam gives proper attention to students and explains every topic in a simple way.",
+      "Hum apne bachche ke tuition ke liye achhi academy search kar rahe the. Leaders Academy near Charminar mein teaching experience achha raha.",
+      "Good tuition classes in Old City Hyderabad. Teachers are friendly and help students clear their doubts without hesitation.",
+      "Imran Sir teaches with simple examples which makes difficult topics easier to understand. Happy with the academic support.",
+      "Maimoona Mam ka teaching style bahut achha hai. Woh patiently explain karti hain aur students ko doubts poochne ka chance deti hain.",
+      "We found Leaders Academy while searching for school tuition in Shah Ali Banda. The teachers are supportive and the learning environment is comfortable.",
+      "Mere bachche ko yahan padhne mein achha lagta hai. Teachers har topic ko easy language mein samjhate hain.",
+      "Good experience at Leaders Academy near Charminar. Imran Sir and the teaching team are helpful and supportive towards students.",
+      "Maimoona Mam explains lessons in a very simple way. Students can understand the concepts easily and feel comfortable in class.",
+      "Hum Leaders Academy ki tuition classes se satisfied hain. Teachers bachchon ko proper guidance dete hain aur doubts bhi clear karte hain.",
+      "A good tuition centre in Old City Hyderabad. The teachers focus on understanding the subject instead of only completing the syllabus.",
+      "Imran Sir is very supportive and explains concepts with practical examples. We appreciate his efforts in helping students.",
+      "Shah Ali Banda mein school tuition ke liye achha option hai. Teaching simple hai aur students ko personal attention milta hai.",
+      "My experience with Leaders Academy has been good. Maimoona Mam is patient with students and explains lessons properly.",
+      "Yahan ka learning environment achha hai. Teachers bachchon ko encourage karte hain aur padhai mein interest develop karne mein help karte hain.",
+      "We were looking for good tuition classes near Charminar. Leaders Academy has been a helpful choice for our child's studies.",
+      "Imran Sir makes difficult subjects easier with clear explanations. The teachers are approachable and always ready to help students.",
+      "Leaders Academy mein teaching ka tarika achha hai. Maimoona Mam aur teachers students ke doubts patiently clear karte hain.",
+      "Good academic support for school students in Hyderabad. We appreciate the efforts of Imran Sir, Maimoona Mam and the teaching team.",
+      "Leaders Academy has been a good experience for my child. Imran Sir explains Maths in a simple way and helps students understand each step properly.",
+      "Maimoona Mam is very patient with children. She explains lessons again whenever students have difficulty understanding a topic.",
+      "Mere bachche ko ab Maths mein pehle se zyada confidence hai. Teachers simple examples ke saath samjhate hain, isliye questions solve karna easy ho gaya hai.",
+      "We are happy with the tuition classes at Leaders Academy, Shah Ali Banda. The teachers are friendly and give proper attention to students.",
+      "My child has started showing more interest in studies. The teaching method is simple and helps in understanding school subjects better.",
+      "Imran Sir explains Maths problems step by step. Bachchon ko concepts samajhne mein aasani hoti hai aur practice karne ka interest bhi badhta hai.",
+      "Good experience with school tuition near Charminar. Teachers are supportive and help students clear their doubts without hesitation.",
+      "Maimoona Mam teaches in a very simple and friendly manner. My child feels comfortable attending classes and asking questions.",
+      "Humne Leaders Academy mein tuition join karwaya aur teaching ka experience achha raha. Teachers bachchon ko patiently guide karte hain.",
+      "The teachers focus on basic concepts and regular learning. This is helpful for children who need extra support in school subjects.",
+      "My child is now more confident in Maths and Science. Imran Sir makes difficult topics easier with simple explanations.",
+      "Leaders Academy provides a good learning environment in Old City Hyderabad. We appreciate the efforts of the teachers.",
+      "Bachche ko ab school ka homework samajhne mein aasani hoti hai. Teachers doubts clear karte hain aur proper guidance dete hain.",
+      "We are satisfied with the teaching support at Leaders Academy. The teachers explain topics clearly and encourage students to learn.",
+      "Maimoona Mam gives attention to students and explains lessons patiently. It is good to see my child taking more interest in studies.",
+      "Shah Ali Banda mein school tuition ke liye achha option hai. Teachers friendly hain aur bachchon ko padhai mein help karte hain.",
+      "My child has improved in understanding Maths concepts. Regular practice and simple teaching have made a difference.",
+      "The teachers at Leaders Academy are approachable and supportive. Students can ask questions freely without feeling uncomfortable.",
+      "Yahan ka teaching style simple aur understandable hai. Bachchon ko difficult topics bhi examples ke through achhe se samajh aate hain.",
+      "We had a positive experience with Leaders Academy near Charminar. The teachers are cooperative and provide good academic support.",
+      "My child has improved a lot in Maths after joining tuition. Imran Sir explains every step clearly and makes difficult sums easy to understand.",
+      "We are happy with the teaching at Leaders Academy. Maimoona Mam is very patient with children and explains every lesson in simple language.",
+      "Pehle mere bachche ko Maths bilkul pasand nahi tha, lekin ab interest badh gaya hai. Imran Sir ka samjhane ka tarika achha hai.",
+      "We found Leaders Academy while searching for good tuition classes near Charminar. The teachers are helpful and give proper attention to students.",
+      "My child got better marks in the school exams. Regular practice and guidance from the teachers have been helpful.",
+      "Shah Ali Banda mein school tuition ke liye achha experience raha. Teachers bachchon ko patiently padhate hain aur doubts clear karte hain.",
+      "Imran Sir makes Maths very easy to understand. My child can now solve many questions independently.",
+      "Maimoona Mam teaches very nicely and gives attention to every student. Bachchon ko padhai samajhne mein kaafi help milti hai.",
+      "We noticed improvement in our child's reading and writing skills. The teachers are supportive and explain lessons properly.",
+      "Good tuition classes in Old City Hyderabad. The teaching is simple and students get help whenever they have doubts.",
+      "My child was struggling with Science earlier. Now the concepts are much clearer and there is more confidence in answering questions.",
+      "Leaders Academy ka environment achha hai. Teachers bachchon ko encourage karte hain aur padhai mein interest develop karne mein help karte hain.",
+      "Imran Sir explains Maths with practical examples. My child now enjoys solving problems instead of avoiding the subject.",
+      "We are satisfied with the academic support provided here. The teachers focus on understanding the basics and regular practice.",
+      "Charminar ke paas tuition classes search kar rahe the. Leaders Academy mein teaching aur teachers ka behaviour achha laga.",
+      "My child has become more regular with homework and studies. The teachers provide useful guidance and explain difficult topics clearly.",
+      "Maimoona Mam is very supportive and explains lessons in an easy way. My child feels comfortable asking questions in class.",
+      "Pehle school ke topics samajhne mein problem hoti thi, ab concepts jaldi samajh aate hain. Teachers ka support achha hai.",
+      "We appreciate the efforts of Imran Sir and the teaching team. My child's confidence in Maths and other subjects has improved.",
+      "Overall, a good experience with Leaders Academy, Hyderabad. The teachers are cooperative and provide helpful academic guidance.",
+      "As parents, we wanted our child to understand school subjects properly. We appreciate the teaching support and attention given to students at Leaders Academy.",
+      "My child was finding Maths difficult earlier. The simple explanations and regular practice have helped improve understanding.",
+      "Hum chahte the ki bachche ke basic concepts strong hon. Teachers patiently samjhate hain aur doubts clear karne mein help karte hain.",
+      "We appreciate the way teachers communicate with parents. It helps us understand our child's learning and academic progress.",
+      "English grammar and writing were difficult for my child. The extra academic guidance has been helpful.",
+      "Shah Ali Banda mein tuition classes ke liye academy ka learning environment achha hai. Teachers students ko patiently guide karte hain.",
+      "I like that students can ask questions freely. The teachers make learning comfortable and encourage children to participate.",
+      "Imran Sir explains Maths problems step by step. This approach makes difficult calculations easier to understand.",
+      "Maimoona Mam teaches in a simple and patient manner. Her explanations make lessons easier for students.",
+      "Bachche ko regular study routine maintain karne mein help mili hai. Teachers homework aur revision par bhi guidance dete hain.",
+      "We wanted additional academic support along with regular school. The tuition classes have been useful for our child's learning.",
+      "My child needed more practice in multiplication and division. The teaching approach has made these topics easier to understand.",
+      "Old City Hyderabad mein school tuition search kar rahe the. Leaders Academy ka teaching environment aur student support achha laga.",
+      "Teachers explain the reasons behind answers instead of only asking students to memorise them. This is helpful for learning.",
+      "Science diagrams and written answers were difficult for my child. The teachers provide useful guidance and explain topics clearly.",
+      "Pehle bachcha class mein questions poochne se hesitate karta tha. Ab teachers ke friendly behaviour ki wajah se confidence badha hai.",
+      "We wanted a tuition centre where our child could get help with school homework. The teachers are supportive and approachable.",
+      "The teachers give importance to students' understanding. We appreciate their patience and efforts in teaching children.",
+      "Maths practice aur revision mein bachche ko extra guidance mili. Ab questions solve karne mein pehle se zyada confidence hai.",
+      "We appreciate the attention given to students who need extra help. The teachers make difficult topics easier to understand.",
+      "Parents ke saath communication bhi important hota hai. We appreciate the guidance and academic updates provided by the academy.",
+      "My child needed help with reading comprehension and answering questions. The teaching support has been useful.",
+      "Charminar ke paas tuition classes ki zaroorat thi. Leaders Academy ka location aur learning environment convenient laga.",
+      "It feels good when children come home and explain what they learned in class. We appreciate the teaching approach.",
+      "Maimoona Mam ka students ko samjhane ka patience achha hai. She makes sure children feel comfortable while learning.",
+      "We wanted extra support in Maths and Science. The teachers explain concepts using simple examples.",
+      "My child has become more regular with homework and revision. The teachers encourage good study habits.",
+      "Leaders Academy mein basic concepts ko importance di jati hai. This is helpful for students who need additional academic support.",
+      "Imran Sir explains Maths clearly and encourages students to practise. His teaching approach makes problem-solving easier.",
+      "We wanted proper guidance for school examinations. The tuition classes provide useful support with revision and practice.",
+      "Shah Ali Banda aur Moghalpura side mein tuition options dekh rahe the. Leaders Academy ka experience achha raha.",
+      "The best part of the learning experience is the simple teaching method. Students get a comfortable environment to understand their subjects.",
+      "Bachche ko school ke difficult topics samajhne mein help milti hai. Teachers patiently explain the lessons again when required.",
+      "We wanted our child to develop independent problem-solving skills. The focus on practice and concept clarity is helpful.",
+      "Imran Sir gives clear explanations and encourages students to practise Maths regularly. A helpful teaching approach for students.",
+      "Parents ke liye bachchon ka confidence badhna bhi important hai. A supportive learning environment makes a positive difference.",
+      "The classes are useful for revising school lessons and understanding topics that need more practice.",
+      "We appreciate the way teachers support students with different learning needs. Their patient approach is valuable.",
+      "Mere bachche ko ab apne doubts share karne mein hesitation kam hoti hai. The teachers are friendly and supportive.",
+      "We were looking for regular academic guidance in Hyderabad. Leaders Academy offers tuition support in a comfortable learning environment.",
+      "Overall, we appreciate the teaching efforts at Leaders Academy. The teachers are approachable and encourage students to understand their subjects properly.",
+      "We appreciate the hard work of the teachers at Leaders Academy. Their simple teaching methods make school subjects easier to understand.",
+      "I enjoy attending tuition classes here. Teachers explain topics clearly and help me whenever I have doubts.",
+      "My child needed extra support in school subjects. The teachers have been helpful in explaining difficult topics.",
+      "Imran Sir explains Maths in a way that makes problem-solving easier. I appreciate his patience and teaching style.",
+      "Maimoona Mam is very supportive and explains lessons clearly. Her efforts towards students are appreciated.",
+      "SSC preparation ke liye concepts samajhna important hai. The teaching support at Leaders Academy has been helpful for revision and practice.",
+      "I feel more comfortable solving Maths questions now. Step-by-step explanations make a big difference in understanding.",
+      "As a parent, I appreciate the teachers' efforts in helping students with their daily studies and homework.",
+      "The teachers give importance to understanding concepts rather than only memorising answers. This is a good approach to learning.",
+      "Leaders Academy provides a comfortable environment for students. I appreciate the teachers' dedication and support.",
+      "My experience with Maths tuition has been helpful. I can understand formulas and solve questions more confidently.",
+      "Mere bachche ko SSC syllabus ki preparation mein guidance chahiye thi. Teachers ne revision aur practice mein help ki.",
+      "I like the way teachers explain difficult chapters with simple examples. It makes studying less stressful.",
+      "We appreciate the efforts made by Imran Sir and Maimoona Mam. They encourage students to learn and improve.",
+      "SSC exams ke liye regular revision aur practice bahut important hai. The guidance received at Leaders Academy has been useful.",
+      "I feel more confident while answering questions in school. Teachers encourage us to participate and clear our doubts.",
+      "My child received helpful guidance for Science and Maths. We appreciate the attention given to these subjects.",
+      "Good experience with school tuition in Shah Ali Banda. The teachers are approachable and supportive.",
+      "I am happy with the way Maths is taught here. Difficult sums are explained in smaller and easier steps.",
+      "Leaders Academy ke teachers bachchon ko patiently guide karte hain. Their efforts towards students' learning are appreciated.",
+      "The tuition classes have helped with my school exam preparation. Regular practice makes it easier to remember important concepts.",
+      "As a student, I like that teachers explain topics again if we do not understand them the first time.",
+      "We appreciate the academic support provided to our child. The teachers encourage regular studies and revision.",
+      "SSC Maths and Science need proper concept clarity. The explanations and practice sessions have been useful.",
+      "I have become more comfortable with solving word problems in Maths. The teachers explain the steps clearly.",
+      "Charminar ke paas tuition classes search karne wale parents ke liye Leaders Academy ka experience achha raha.",
+      "The teachers are dedicated towards students. I appreciate their efforts in making lessons easy and understandable.",
+      "My child has received useful guidance for preparing written answers and revising school chapters.",
+      "Imran Sir's Maths explanations are easy to follow. Students get help in understanding the method instead of just learning the answer.",
+      "Maimoona Mam explains lessons with patience. I appreciate the way she encourages students to ask questions.",
+      "I enjoy the learning environment at Leaders Academy. Teachers are friendly and make difficult topics easier to understand.",
+      "SSC exam preparation mein regular practice kaafi important hai. The academy's teaching support has been useful for our child.",
+      "My child needed help in improving answer-writing skills. The teachers provided guidance with school subjects and written practice.",
+      "We appreciate the positive attitude of the teaching staff. They encourage students to work hard and keep learning.",
+      "Maths aur Science ke concepts ab pehle se better samajh aate hain. Teachers explain topics in simple language.",
+      "I feel more prepared for school tests after practising questions in tuition. The teachers help us understand our mistakes.",
+      "We were looking for academic support near Old City Hyderabad. The teaching experience at Leaders Academy has been very good.",
+      "My child received guidance in important SSC chapters and revision. We appreciate the teachers' efforts.",
+      "The teachers focus on making students understand the basics. This helps children build confidence in their subjects.",
+      "Imran Sir encourages students to practise Maths regularly. His explanations have been helpful for understanding different types of questions.",
+      "I like attending classes because teachers explain lessons in an interesting way. I feel comfortable asking questions.",
+      "Our child needed extra attention in school studies. The support received from the teachers has been very helpful.",
+      "SSC Science chapters became easier to revise with clear explanations and practice. We appreciate the teaching support.",
+      "Maimoona Mam ka students ko motivate karne ka tarika achha hai. It helps children feel more comfortable with their studies.",
+      "I appreciate the teachers for giving importance to regular revision and clearing doubts before exams.",
+      "My child has become more organised with study time and homework. We are happy with this positive change.",
+      "Good academic guidance for students preparing for school examinations. The teachers explain concepts in a simple manner.",
+      "We appreciate the efforts of the entire teaching team at Leaders Academy, Shah Ali Banda. Their support towards students is valuable.",
+      "As a student, I find the explanations easy to understand. Regular practice has helped me become more confident in Maths and Science.",
+      "Thank you Leaders Academy for the academic guidance and encouragement. We appreciate the teachers' dedication towards students' learning.",
+      "As a parent, I appreciate the way teachers explain school subjects in simple language. It helps children understand their lessons better.",
+      "I enjoy studying at Leaders Academy. Teachers are friendly and explain difficult topics with easy examples.",
+      "My child needed extra support in Maths. The step-by-step teaching method has been helpful for understanding different types of sums.",
+      "Maimoona Mam explains lessons patiently and makes sure students understand the topic. We appreciate her efforts.",
+      "Imran Sir teaches Maths with simple methods. My experience with his explanations has been helpful.",
+      "Bachchon ko school ke saath regular tuition milna helpful hota hai. Leaders Academy mein teaching aur guidance ka experience achha raha.",
+      "The teachers encourage students to complete their homework regularly. This helps children develop better study habits.",
+      "I feel more confident in Science now. Teachers explain the chapters in simple language and help clear doubts.",
+      "We appreciate the attention given to students at Leaders Academy. Teachers are approachable and supportive.",
+      "My child needed help with English reading and grammar. The teaching support has been useful for school learning.",
+      "SSC preparation ke liye regular revision aur question practice important hai. Leaders Academy mein iske liye useful guidance milti hai.",
+      "I like the way teachers explain Maths formulas and show how to use them in different questions.",
+      "As parents, we appreciate the friendly behaviour of the teachers. Our child feels comfortable attending classes.",
+      "The academy provides a good learning environment for school students. Teachers encourage children to ask questions.",
+      "Mere bachche ko ab school ke difficult chapters revise karne mein help milti hai. Teachers patiently explain the topics.",
+      "Imran Sir gives importance to understanding the basics of Maths. This makes learning easier for students.",
+      "I appreciate the way Maimoona Mam explains lessons. Her simple teaching style helps students follow the chapters.",
+      "We were looking for tuition classes in Shah Ali Banda. Leaders Academy's teaching approach has been very helpful.",
+      "The teachers help students understand their mistakes and learn from them. This is useful for improving exam preparation.",
+      "I feel more comfortable writing answers in school exams after practising questions in tuition.",
+      "Good academic support for school students near Charminar. The teachers explain subjects clearly and are helpful.",
+      "My child needed help with regular revision and written practice. The tuition classes have supported these learning needs.",
+      "Yahan teachers bachchon ko sirf answers yaad nahi karwate, concepts samjhane par bhi focus karte hain.",
+      "I enjoy the way Maths is taught here. Teachers explain difficult questions one step at a time.",
+      "We appreciate the teachers' efforts in helping our child prepare for school tests and examinations.",
+      "Leaders Academy has provided a supportive learning environment. My child is comfortable discussing study-related problems with teachers.",
+      "Science diagrams and important definitions needed more practice. The guidance received has been helpful for school preparation.",
+      "Mere bachche ko ab padhai ke liye khud se time dene ki aadat ho rahi hai. Teachers revision aur homework ke liye motivate karte hain.",
+      "The teaching staff is cooperative and helpful. We appreciate their efforts in supporting students with different subjects.",
+      "I like that teachers explain topics using examples from everyday life. It makes lessons easier to remember.",
+      "My child has received useful guidance in Maths, Science and English. We appreciate the overall academic support.",
+      "SSC students ke liye syllabus completion ke saath revision bhi zaroori hai. Teachers ki guidance ismein helpful rahi.",
+      "I feel comfortable asking questions during tuition. Teachers explain the answer until the concept becomes clear.",
+      "As parents, we are happy to see our child taking more interest in school studies. The supportive teaching environment is appreciated.",
+      "Leaders Academy near Charminar has been very helpful for our child's regular tuition and academic support.",
+      "The teachers encourage students to practise independently. This helps children become more confident in solving questions.",
+      "Imran Sir explains calculations clearly and encourages regular Maths practice. I appreciate his teaching efforts.",
+      "Maimoona Mam is supportive towards students and explains lessons in an easy way. Her patience is appreciated.",
+      "Humne tuition isliye join karwaya tha kyunki bachche ko school subjects mein extra guidance chahiye thi. Academy ka experience achha raha.",
+      "The classes have been useful for revising difficult chapters and preparing for school examinations.",
+      "My child needed more confidence in English and Science. The academic support received has been very helpful.",
+      "We appreciate the way teachers motivate children to improve their learning instead of putting unnecessary pressure on them.",
+      "Shah Ali Banda mein school tuition ke liye academy ka experience achha raha. Teachers students ko proper guidance dete hain.",
+      "I have learned to solve Maths questions more carefully. Teachers explain the correct methods and help us understand mistakes.",
+      "The teachers are patient with students and explain lessons according to their understanding. This is something we appreciate.",
+      "Parents ke liye bachchon ki padhai mein interest dekhna important hota hai. We appreciate the support provided by the academy.",
+      "My child has received helpful guidance in preparing notes, revising chapters and practising important questions.",
+      "Good experience with the tuition classes at Leaders Academy, Old City Hyderabad. The teachers are friendly and supportive.",
+      "I appreciate the efforts of Imran Sir, Maimoona Mam and the teaching team. Their guidance helps students feel comfortable with learning.",
+      "Overall, we value the academic support and teaching efforts at Leaders Academy. The teachers encourage students to understand their subjects and work towards their educational goals."
+    ];
+
+    const locations = [
+      "in Shah Ali Banda, Hyderabad",
+      "in Shalibanda, Old City Hyderabad",
+      "at Taibah Market, Shah Ali Banda",
+      "near Charminar, Hyderabad",
+      "at AL-Haram Towers, Shah Ali Banda",
+      "in Old City, Hyderabad (500002)",
+      "near Aliabad & Shalibanda",
+      "near Moghalpura, Hyderabad",
+      "near Lal Darwaza, Old City",
+      "near Hussaini Alam & Charminar",
+      "in South Hyderabad (500002)",
+      "near Falaknuma & Jahanuma",
+      "near Bahadurpura, Hyderabad"
+    ];
+
+    const reviewEngine = {
+      ssc: {
+        openers: [
+          "Best SSC coaching and tuition center",
+          "Very happy with SSC 10th tuition at LEADERS ACADEMY",
+          "Had a great experience with SSC board preparation",
+          "One of the most reliable places for SSC tuitions",
+          "Very good coaching for 10th class SSC students",
+          "My experience with SSC coaching at LEADERS ACADEMY has been excellent"
+        ],
+        details: [
+          "Teachers explain every chapter simply and focus strongly on board exam patterns.",
+          "Regular slip tests, revisions, and previous paper practice boost confidence.",
+          "Personal attention and patient doubt-solving helped improve overall marks.",
+          "Well-structured notes and consistent tracking of each student's progress.",
+          "Faculty keeps track of every student and shares regular updates with parents."
+        ],
+        closers: [
+          "Highly recommended for 10th board SSC students!",
+          "Definitely worth joining for serious SSC preparation.",
+          "A trustworthy academy with a very supportive team.",
+          "Glad we chose LEADERS ACADEMY."
+        ]
+      },
+      inter: {
+        openers: [
+          "Excellent Intermediate coaching for MPC, BiPC & CEC",
+          "Really happy with Inter tuition at LEADERS ACADEMY",
+          "One of the best coaching centers for Intermediate students",
+          "Very good faculty for MPC, BiPC & CEC preparation",
+          "My experience with Inter coaching at LEADERS ACADEMY has been great"
+        ],
+        details: [
+          "Teachers explain tough concepts clearly and never rush through the syllabus.",
+          "Regular weekend tests and model paper practice reduce exam stress.",
+          "Doubt-solving sessions are super helpful and faculty are approachable.",
+          "Small batch focus and timely syllabus completion make a huge difference.",
+          "Strong emphasis on both board exams and conceptual clarity."
+        ],
+        closers: [
+          "Highly recommended for Inter 1st and 2nd year students!",
+          "Best decision to join here for Intermediate.",
+          "Seen clear improvement in confidence and exam scores."
+        ]
+      },
+      toss: {
+        openers: [
+          "Best TOSS admissions and coaching center",
+          "Very reliable academy for TOSS SSC & Inter students",
+          "Had a smooth experience with TOSS guidance at LEADERS ACADEMY",
+          "Helpful and transparent support for TOSS open schooling"
+        ],
+        details: [
+          "They guide you properly from admission to study material and final exams.",
+          "Simple teaching methods and patient explanations make learning easy.",
+          "Clear information and full academic support until exams are done.",
+          "Friendly staff who make completing open schooling stress-free."
+        ],
+        closers: [
+          "Highly recommended for TOSS students!",
+          "Thank you for making the process so simple and clear.",
+          "A very trustworthy institute for open schooling."
+        ]
+      },
+      degree: {
+        openers: [
+          "Best guidance for Degree Distance Learning (UG & PG)",
+          "Very supportive center for UG & PG distance education at LEADERS ACADEMY",
+          "Had a hassle-free experience with distance degree admissions",
+          "Trusted place for Degree (UG & PG) distance learning support"
+        ],
+        details: [
+          "Clear counselling about courses, admission process, and exam schedules.",
+          "Very helpful staff who stay in touch and guide you at every step.",
+          "Great option for working students looking to complete their UG or PG degree."
+        ],
+        closers: [
+          "Highly recommended for distance learning students!",
+          "Very professional and reliable team.",
+          "Glad I got my degree guidance here."
+        ]
+      },
+      english: {
+        openers: [
+          "Best Spoken English classes (Basic to Advanced)",
+          "My English speaking skills improved a lot at LEADERS ACADEMY",
+          "Great place to learn Spoken English and build confidence",
+          "Very happy with the Spoken English course"
+        ],
+        details: [
+          "Daily speaking practice and grammar clarity make learning very easy.",
+          "Trainers are friendly and help overcome hesitation step by step.",
+          "Practical conversation sessions boost real-life fluency and confidence.",
+          "Personal feedback on pronunciation and vocabulary helped me improve quickly."
+        ],
+        closers: [
+          "Highly recommended for beginners and students!",
+          "A very comfortable environment to practice speaking.",
+          "Really grateful to the trainers for their support."
+        ]
+      },
+      quran: {
+        openers: [
+          "Best online & offline Quran Learning classes",
+          "Very happy with the Quran classes at LEADERS ACADEMY",
+          "Wonderful environment for learning Quran and Qaida",
+          "A respectful and peaceful place for Quran Learning"
+        ],
+        details: [
+          "Teachers teach with proper Tajweed, patience, and individual attention.",
+          "Great for both kids and beginners to improve pronunciation and reading fluency.",
+          "Convenient online and offline options with caring and polite faculty.",
+          "Regular revision makes learning consistent and easy."
+        ],
+        closers: [
+          "Highly recommended for families in the area!",
+          "May Allah bless the teachers for their dedication.",
+          "Very satisfied with the progress and teaching quality."
+        ]
+      },
+      summer: {
+        openers: [
+          "Wonderful Summer Camp program for kids",
+          "My kids loved the Summer Camp at LEADERS ACADEMY",
+          "Fun and productive Summer Camp activities",
+          "Great Summer Camp program"
+        ],
+        details: [
+          "Good balance of learning, confidence-building, and creative activities.",
+          "Safe environment with friendly and caring teachers.",
+          "Kids learned new skills and stayed engaged throughout the holidays."
+        ],
+        closers: [
+          "Highly recommended for parents during summer vacations!",
+          "Definitely looking forward to joining again next year.",
+          "Very well organized program."
+        ]
+      },
+      neet: {
+        openers: [
+          "Excellent NEET coaching",
+          "Very happy with the NEET preparation at LEADERS ACADEMY",
+          "One of the best institutes for NEET aspirants",
+          "Disciplined and focused NEET coaching"
+        ],
+        details: [
+          "Strong focus on NCERT concepts, regular mock tests, and detailed test analysis.",
+          "Physics, Chemistry, and Biology topics are explained clearly and systematically.",
+          "Faculty are knowledgeable and always ready to clear tough doubts.",
+          "Consistent mentorship keeps students motivated throughout preparation."
+        ],
+        closers: [
+          "Highly recommended for serious medical aspirants!",
+          "A great place to build strong NEET fundamentals.",
+          "Very satisfied with the teaching and test series."
+        ]
+      }
+    };
+
+    const USED_KEY = "la_used_tuition_reviews_200_v1";
+
+    function getUsedTuitionSet() {
+      try {
+        const raw = localStorage.getItem(USED_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markTuitionUsed(text) {
+      try {
+        const used = getUsedTuitionSet();
+        used.add(text);
+        localStorage.setItem(USED_KEY, JSON.stringify(Array.from(used)));
+      } catch (e) {}
+    }
+
+    function pickUnusedTuitionReview(excludeText) {
+      let used = getUsedTuitionSet();
+      let available = tuitionReviews.filter(r => !used.has(r) && r !== excludeText);
+      if (available.length === 0) {
+        localStorage.removeItem(USED_KEY);
+        available = tuitionReviews.filter(r => r !== excludeText);
+      }
+      return available[Math.floor(Math.random() * available.length)] || tuitionReviews[0];
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateReview(cat, excludeText) {
+      if (cat === 'tuition') {
+        return pickUnusedTuitionReview(excludeText);
+      }
+      const data = reviewEngine[cat];
+      const opener = pickRandom(data.openers);
+      const loc = pickRandom(locations);
+      const detail = pickRandom(data.details);
+      const closer = pickRandom(data.closers);
+      return `${opener} ${loc}. ${detail} ${closer}`;
+    }
+
+    let currentCat = 'tuition';
+    let currentReview = '';
+
+    const tabs = document.querySelectorAll('.tab-btn');
+    const reviewTextEl = document.getElementById('reviewText');
+    const changeReviewBtn = document.getElementById('changeReviewBtn');
+    const copyAndGoBtn = document.getElementById('copyAndGoBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function renderNewReview() {
+      currentReview = generateReview(currentCat, currentReview);
+      reviewTextEl.textContent = currentReview;
+      copyStatus.textContent = '';
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCat = tab.dataset.cat;
+        renderNewReview();
+      });
+    });
+
+    changeReviewBtn.addEventListener('click', renderNewReview);
+
+    copyAndGoBtn.addEventListener('click', async () => {
+      if (currentCat === 'tuition') {
+        markTuitionUsed(currentReview);
+      }
+      try {
+        await navigator.clipboard.writeText(currentReview);
+        copyStatus.textContent = '✓ Review copied! Google page par Paste kar dein.';
+      } catch (err) {
+        const temp = document.createElement('textarea');
+        temp.value = currentReview;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        copyStatus.textContent = '✓ Review copied! Google page par Paste kar dein.';
+      }
+      setTimeout(() => {
+        window.open(GOOGLE_REVIEW_URL, '_blank');
+      }, 400);
+    });
+
+    // Stars logic
+    const stars = document.querySelectorAll('input[name="rating"]');
+    const hint = document.getElementById('ratingHint');
+    const highSection = document.getElementById('highRatingSection');
+    const lowSection = document.getElementById('lowRatingSection');
+    const ratingInput = document.getElementById('ratingInput');
+    const labels = { 1: 'Bahut kharab', 2: 'Improvement chahiye', 3: 'Theek tha', 4: 'Bahut accha!', 5: 'Excellent!' };
+
+    stars.forEach(star => {
+      star.addEventListener('change', () => {
+        const val = parseInt(star.value);
+        hint.textContent = labels[val];
+        ratingInput.value = val + ' Star';
+        if (val >= 4) {
+          renderNewReview();
+          highSection.classList.add('active');
+          lowSection.classList.remove('active');
+        } else {
+          lowSection.classList.add('active');
+          highSection.classList.remove('active');
+        }
+      });
+    });
+
+    // Pills logic
+    const pills = document.querySelectorAll('.pill');
+    const categoryInput = document.getElementById('categoryInput');
+    const selected = new Set();
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const val = pill.dataset.val;
+        pill.classList.toggle('selected');
+        if (selected.has(val)) selected.delete(val); else selected.add(val);
+        categoryInput.value = Array.from(selected).join(', ');
+      });
+    });
+
+    // Voice-to-Text
+    const micBtn = document.getElementById('micBtn');
+    const messageEl = document.getElementById('message');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      micBtn.addEventListener('click', () => {
+        recognition.start();
+        micBtn.textContent = '🔴 Listening...';
+        micBtn.classList.add('recording');
+      });
+      recognition.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        messageEl.value = (messageEl.value ? messageEl.value + ' ' : '') + text;
+      };
+      recognition.onend = () => {
+        micBtn.textContent = '🎤 Speak';
+        micBtn.classList.remove('recording');
+      };
+    } else {
+      micBtn.style.display = 'none';
+    }
+
+    // Submit form via Web3Forms
+    const form = document.getElementById('feedbackForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const successMsg = document.getElementById('successMsg');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        if (res.ok) {
+          form.style.display = 'none';
+          successMsg.style.display = 'block';
+        } else {
+          alert('Kuch problem aayi, please dobara try karein.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Private Feedback';
+        }
+      } catch (err) {
+        alert('Internet check karein aur dobara try karein.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Private Feedback';
+      }
+    });
+  </script>
+</body>
+</html>
